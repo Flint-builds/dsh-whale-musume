@@ -74,6 +74,12 @@ dsh plugin --profile desktop add github:Flint-builds/dsh-whale-musume
 - **现役 desktop profile**：将依赖改为本地 `link:` 后 `plugin_manager` 显示
   `dsh-whale-musume@2.5.5-dsh.1`、`enabled: true`、无 error；宿主静态资源路由返回 200；
   client Slots 的 `settings.section` / `mascot` 与 `settings.mascot.item` / `mascot-prefs` 为 active。
+- **GitHub Actions**：fork 的 `Tests` workflow（Node 18 / 22 双版本）通过
+  （[run 50454259044](https://github.com/Flint-builds/dsh-whale-musume/actions/runs/50454259044)）。
+- **从 GitHub 公开安装**：全新隔离 web profile 用
+  `dsh plugin --profile … add github:Flint-builds/dsh-whale-musume` 装到 `2.5.5-dsh.1` 并启动；
+  Chrome headless 检查 `__dshWhaleMusumeBooted === true`、1 个 200×200 root、
+  `__dshWhaleMoeVersion === "2.5.5-dsh.1"`（新会话首页 `view: "home"`）。
 
 ## 归因与许可
 
