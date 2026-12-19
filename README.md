@@ -26,6 +26,11 @@
 
 ---
 
+> [!IMPORTANT]
+> **社区分支（Flint-builds）· DSH 0.3.x 适配**
+> 本仓库是 [Sutera-Diffusus/dsh-whale-musume](https://github.com/Sutera-Diffusus/dsh-whale-musume) 的社区 fork，**原作者：Sutera-Diffusus 与各位贡献者**。角色立绘、设计与原代码的版权和 MIT 许可归原作者所有；本分支仅追加 DSH `0.3.0-rc.4` 兼容修复（基于上游 `v2.5.4`），不代表原作者认可或背书。
+> 安装本分支：`dsh plugin --profile desktop add github:Flint-builds/dsh-whale-musume`，或从 [Releases](https://github.com/Flint-builds/dsh-whale-musume/releases) 下载。改动明细见 [docs/fork-dsh-0.3.0-rc.4.md](docs/fork-dsh-0.3.0-rc.4.md)。若上游之后发布了 0.3.x 官方兼容版，请优先使用上游。
+
 ## 为什么是鲸鱼娘
 
 大部分桌宠要么只是「会动的图」，要么会在你专注时抢注意力。鲸鱼娘的三条硬规则：
@@ -212,7 +217,7 @@ window.__dshWhaleMoeDebug                                      // state 非 "hid
 | **DeepSeek Harness 桌面端** `0.2.0-rc.2` | ✅ 已实测 | 那个构建的 GUI 默认 `127.0.0.1:19387`。安装/回滚见[0.2.0 部署手册](docs/desktop-0.2.0-rc.2-deploy.md) |
 | **DeepSeek Harness 桌面端 / Web** `0.2.1-rc.1`～`0.2.1-rc.5`、`0.2.2-rc.1` | ✅ 静态契约 | 对照上游 tag 的源码、本机 0.2.2-rc.1 `app.asar` 的 DOM 标记扫描与单元测试，**没有**在真实 Electron 里做视觉复跑。0.2.1 的桌面端端口改为系统分配（`--port 0`），不要再假设 `19387`。差分见[0.2.1 契约](docs/desktop-0.2.1-rc.2-contract.md)与[部署差分](docs/desktop-0.2.1-rc.2-deploy.md)；2.5.1 的核对结论见[发布说明](docs/release-notes-v2.5.1.md) |
 | `0.2.0-rc.1`、`0.2.1-alpha.1`～`alpha.5`、`0.2.2-alpha.2` / `alpha.3`、未来的 `0.2.3`～`0.2.x` | ⚠️ 可装但不承诺 | 2.5.3 起 `engines.dsh` 已放行整条 0.2.x 线；这些版本没有逐版本实测，矩阵里标 `unknown`。装得上，但遇到行为问题请带 DSH 版本与日志反馈 |
-| **DSH `0.3.0` 起（含 alpha）** | ❌ 拒绝 | 大版本契约未核对，门禁保持在 `<0.3.0-0`，不会被未来 alpha 自动放进来的 |
+| **DSH `0.3.0-rc.4`**（本 fork） | ✅ 已实测 | Flint-builds fork 把 `engines.dsh` 定为 `>=0.3.0-rc.4 <0.4.0-0`；在隔离 web profile 用 CDP 实测了 boot、会话 view 与「看板娘」设置页。其它 0.3.x 小版本未逐版实测 |
 | **旧版 Web profile**（DSH `0.1.x`） | ✅ 已实测 | `0.1.0-rc.6` 及以上；设置面板在 `0.1.1-rc.2` 实测。再早的 0.1.0 预发布没有 `dsh.bundle` 安装通道，不在支持范围 |
 | 其他 profile（headless / acp 等） | ➖ 无界面 | 没有浏览器界面，桌宠无处显示 |
 
@@ -355,6 +360,7 @@ node scripts/apply-theme.mjs --rollback "<backup dir>"
 
 | 版本 | 日期 | 主题 | 要点 | 链接 |
 |---|---|---|---|---|
+| **v2.5.5-dsh.1** | 2026-12-19 | DSH 0.3.0-rc.4 兼容（Flint-builds 社区 fork） | 基于上游 2.5.4：engines 放宽到 0.3.0-rc.4、资源路由 `auth:"anonymous"`、`display:contents` 槽位可见性、账号菜单设置入口、去掉缺失的 `joy` 预载 | [Release](https://github.com/Flint-builds/dsh-whale-musume/releases/tag/v2.5.5-dsh.1) |
 | **v2.5.4** | 2026-12-17 | 工作台词冷却、全屏特效和稳定性 | 修复重复发言、窗口拖动和星点覆盖，减少空闲扫描并处理资源读取异常 | [Release](https://github.com/Sutera-Diffusus/dsh-whale-musume/releases/tag/v2.5.4) |
 | **v2.5.3** | 2026-11-08 | 兼容全部 0.2.x | `engines.dsh` 放宽为 `>=0.1.0-rc.6 <0.3.0-0`：0.2.0-rc.1、0.2.1 / 0.2.2 的 alpha 与未来 0.2.3 线均可安装，未逐版本实测的标 `unknown`；0.3.0 起仍拒绝 | [Release](https://github.com/Sutera-Diffusus/dsh-whale-musume/releases/tag/v2.5.3) · [Notes](docs/release-notes-v2.5.3.md) |
 | **v2.5.2** | 2026-11-06 | 手机触屏 + 桌宠大小 | 见下方要点 | [Release](https://github.com/Sutera-Diffusus/dsh-whale-musume/releases/tag/v2.5.2) · [Notes](docs/release-notes-v2.5.2.md) |

@@ -1,5 +1,5 @@
 /**
- * DSH 0.2.1 兼容性声明回归。
+ * DSH 兼容性声明回归（Flint-builds 0.3.x 分支）。
  *
  * 自 0.2.1-alpha.4 起，安装与 profile 启动优先用顶层 engines.dsh
  * （semver，includePrerelease: true）；未声明才回落 @deepseek-ai/dsh* peer。
@@ -17,7 +17,7 @@ const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url),
 const presenter = readFileSync(new URL("../assets/dsh-whale-moe.js", import.meta.url), "utf8");
 const client = readFileSync(new URL("../lib/client.js", import.meta.url), "utf8");
 
-const RANGE = ">=0.1.0-rc.6 <0.3.0-0";
+const RANGE = ">=0.3.0-rc.4 <0.4.0-0";
 
 /** @returns {{major:number,minor:number,patch:number,pre:string[]|null}|null} */
 function parse(version) {
@@ -79,15 +79,15 @@ function satisfies(version, range) {
   });
 }
 
-test("package 版本是 2.5.4，且 engines.dsh 是字符串范围", () => {
-  assert.equal(pkg.version, "2.5.4");
+test("package 版本是 2.5.5-dsh.1，且 engines.dsh 是字符串范围", () => {
+  assert.equal(pkg.version, "2.5.5-dsh.1");
   assert.equal(typeof pkg.engines?.dsh, "string", "engines.dsh 不是字符串时，0.2.1 会把整个清单判为格式错误并拒绝安装");
   assert.equal(pkg.engines.dsh, RANGE);
   assert.equal(pkg.dsh.client.platform, "web");
   assert.deepEqual(pkg.dsh.client.inject, ["slots"]);
 });
 
-test("dshReleases 保留旧矩阵，补 0.2.0-rc.1 与 0.2.1 alpha 的 unknown，并保留已核对版本", () => {
+test("dshReleases 保留上游矩阵并登记 0.3.0-rc.4 兼容", () => {
   const releases = pkg.dsh.compatibility.dshReleases;
   assert.equal(releases["0.1.1-rc.2"], "compatible");
   assert.equal(releases["0.1.2-alpha.4"], "unknown");
@@ -105,56 +105,38 @@ test("dshReleases 保留旧矩阵，补 0.2.0-rc.1 与 0.2.1 alpha 的 unknown�
   assert.equal(releases["0.2.2-alpha.2"], "unknown");
   assert.equal(releases["0.2.2-alpha.3"], "unknown");
   assert.equal(releases["0.2.2-rc.1"], "compatible");
-  assert.match(pkg.dsh.compatibility.note, /尚未在真实 Electron/);
-  assert.match(pkg.dsh.compatibility.note, /0\.3\.0 起仍拒绝/);
+  assert.equal(releases["0.3.0-rc.4"], "compatible");
+  assert.match(pkg.dsh.compatibility.note, /Flint-builds/);
+  assert.match(pkg.dsh.compatibility.note, /0\.3\.0-rc\.4/);
 });
 
-test("engines.dsh 放行 0.1.x（rc.6 起）与整个 0.2.x 版本线", () => {
+test("engines.dsh 放行 0.3.x 版本线（0.3.0-rc.4 起）", () => {
   for (const version of [
-    "0.1.0-rc.6",
-    "0.1.0",
-    "0.1.1-rc.1",
-    "0.1.1-rc.2",
-    "0.1.2-alpha.4",
-    "0.1.2-alpha.5",
-    "0.1.2-rc.1",
-    "0.1.7-rc.2",
-    "0.2.0-rc.1",
-    "0.2.0-rc.2",
-    "0.2.0",
-    "0.2.1-alpha.1",
-    "0.2.1-alpha.5",
-    "0.2.1-rc.1",
-    "0.2.1-rc.2",
-    "0.2.1-rc.3",
-    "0.2.1-rc.4",
-    "0.2.1-rc.5",
-    "0.2.1-rc.6",
-    "0.2.1",
-    "0.2.2-alpha.2",
-    "0.2.2-alpha.3",
-    "0.2.2-rc.1",
-    "0.2.2-rc.2",
-    "0.2.2",
-    "0.2.3-alpha.1",
-    "0.2.3",
-    "0.2.9",
+    "0.3.0-rc.4",
+    "0.3.0-rc.5",
+    "0.3.0",
+    "0.3.1",
+    "0.3.9",
+    "0.3.99",
   ]) {
     assert.equal(satisfies(version, pkg.engines.dsh), true, `${version} 应被 engines.dsh 放行`);
   }
 });
 
-test("engines.dsh 拒绝 0.1.0-rc.6 之前与 0.3.0 起的未知线", () => {
+test("engines.dsh 拒绝 0.3.0-rc.4 之前、0.4.0 起的未知线与旧版 0.2.x", () => {
   for (const version of [
-    "0.1.0-rc.5",
+    "0.3.0-rc.3",
     "0.3.0-alpha.1",
-    "0.3.0",
-    "0.3.1",
+    "0.2.9",
+    "0.2.2-rc.5",
+    "0.4.0-0",
+    "0.4.0",
+    "0.4.1",
     "1.0.0",
   ]) {
     assert.equal(satisfies(version, pkg.engines.dsh), false, `${version} 不应被 engines.dsh 放行`);
   }
-  assert.equal(satisfies("0.2.2.0", pkg.engines.dsh), false, "非法版本串按不满足处理");
+  assert.equal(satisfies("0.3.0.0", pkg.engines.dsh), false, "非法版本串按不满足处理");
 });
 
 test("0.2.1 复核过的 DOM 标记仍在表现层，且没有改去注册模型名 slot", () => {

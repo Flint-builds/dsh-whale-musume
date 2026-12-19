@@ -98,20 +98,43 @@
     } catch (e) { /* storage unavailable */ }
   }
 
+  /* 返回 node 自己或其后代里第一个真正占位的盒子。DSH 0.3.0 的 slot 挂载点
+     变成 <div data-slot="…" style="display:contents">：它自己没有盒子
+     （getBoundingClientRect 全 0），实际内容在子元素里。如果还拿挂载点自己的
+     0×0 矩形判可见，detectView() 会把打开会话的页面认成 home（读不到
+     conversation.chat.node，也不数消息）。display:contents 的挂载点要沿渲染
+     树向下找到第一个有盒子的后代；普通元素仍只看自己的矩形。 */
+  function visibleBoxOf(node, depth) {
+    if (!node || depth > 5) return null;
+    var win = node.ownerDocument && node.ownerDocument.defaultView;
+    var style = win && typeof win.getComputedStyle === "function" ? win.getComputedStyle(node) : null;
+    if (style && (style.display === "none" || style.visibility === "hidden" || style.opacity === "0")) return null;
+    var rect = node.getBoundingClientRect();
+    if (rect.width > 1 || rect.height > 1) return { node: node, rect: rect };
+    if (style && style.display === "contents" && node.children) {
+      var n = Math.min(node.children.length, 6);
+      for (var i = 0; i < n; i += 1) {
+        var found = visibleBoxOf(node.children[i], depth + 1);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+
   function isVisible(node) {
     if (!node) return false;
     if (typeof node.getBoundingClientRect !== "function") return true;
-    var rect = node.getBoundingClientRect();
-    if (rect.width <= 1 && rect.height <= 1) return false;
+    var found = visibleBoxOf(node, 0);
+    if (!found) return false;
+    var rect = found.rect;
     /* Closed drawers often remain mounted outside the viewport with a
        non-zero rectangle. They must not make detectView() report settings. */
     var iw = root.innerWidth || 0;
     var ih = root.innerHeight || 0;
     if (iw > 0 && ih > 0 && (rect.left >= iw || rect.top >= ih || rect.right <= 0 || rect.bottom <= 0)) return false;
-    if (node.ownerDocument && node.ownerDocument.defaultView && typeof node.ownerDocument.defaultView.getComputedStyle === "function") {
-      var style = node.ownerDocument.defaultView.getComputedStyle(node);
-      if (style.display === "none" || style.visibility === "hidden" || style.opacity === "0") return false;
-    }
+    var win = found.node.ownerDocument && found.node.ownerDocument.defaultView;
+    var style = win && typeof win.getComputedStyle === "function" ? win.getComputedStyle(found.node) : null;
+    if (style && (style.display === "none" || style.visibility === "hidden" || style.opacity === "0")) return false;
     return true;
   }
 
@@ -711,7 +734,23 @@
           btn = trigger && trigger.closest ? trigger.closest("button") : null;
         }
         if (!btn) btn = [...doc.querySelectorAll("button")].find(function (n) { return (n.textContent || "").trim() === "设置"; });
-        if (btn) btn.click();
+        if (!btn) return;
+        btn.click();
+        /* 0.3.0：侧栏原来的设置按钮换成了「账号菜单」，设置项收在它弹出的菜单里。
+           点开账号菜单后，如果设置页没有直接出现，就等菜单项出来再点「设置」。
+           0.2.x 的按钮会直接打开设置页，第一轮循环看到 settings 根就退出。 */
+        var tries = 0;
+        var timer = root.setInterval(function () {
+          tries += 1;
+          if (doc.querySelector('[data-shortcut-modal="settings"]') || tries > 20) { root.clearInterval(timer); return; }
+          var items = doc.querySelectorAll('[role="menuitem"], [role="menu"] button, [data-slot="settings.trigger"] button');
+          for (var i = 0; i < items.length; i += 1) {
+            if ((items[i].textContent || "").trim().indexOf("设置") !== 0) continue;
+            root.clearInterval(timer);
+            items[i].click();
+            return;
+          }
+        }, 100);
       } },
       { label: "关闭菜单", action: function () { menu.remove(); } }
     );
@@ -3318,7 +3357,7 @@
   var POSE_PRELOAD_EXTRA = [
     "work-deploy", "work-meeting", "work-review", "work-debug", "work-deadline",
     "work-boss", "work-slack-phone", "work-sleep", "work-idea", "work-celebrate",
-    "balance-low", "waiting", "curious", "blush", "eat", "joy"
+    "balance-low", "waiting", "curious", "blush", "eat"
   ];
   var preloadState = { core: false, rest: false, seen: null };
 
@@ -3815,7 +3854,7 @@
     else init();
   }
 
-  root.__dshWhaleMoeVersion = "2.5.4";
+  root.__dshWhaleMoeVersion = "2.5.5-dsh.1";
   root.__dshWhaleMoeDebug = { state: "boot", pose: null, line: "", view: "home" };
   /* 测试钩子（与 __dshWhaleMoeScheduleCalls 等计数器同性质）：让回归测试能直接喂
      mutation 记录给观察器回调，验证「自家变更不喂回 reconcile」。

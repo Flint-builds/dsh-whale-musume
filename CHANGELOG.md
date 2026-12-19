@@ -1,5 +1,30 @@
 # Changelog
 
+## v2.5.5-dsh.1 (2026-12-19) — Flint-builds 社区分支
+
+基于上游 v2.5.4 的 DSH 0.3.0-rc.4 兼容修复。**原作者：Sutera-Diffusus 与各位贡献者**；本分支非上游官方发布，原代码、立绘与设计仍按 MIT 许可归原作者所有。
+
+### 修复
+
+- DSH 0.3.x 安装门禁：`engines.dsh` 从 `>=0.1.0-rc.6 <0.3.0-0` 改为 `>=0.3.0-rc.4 <0.4.0-0`，并登记 `0.3.0-rc.4` 为 compatible（上游 issue #46）。
+- 宿主静态资源路由显式 `auth: "anonymous"`（DSH 0.2.2-rc.2 起 WebServer 路由默认要求认证）。路由仍然是只读的、只提供包内资源。
+- 修复 DSH 0.3.0 会话视图误判：槽位挂载点 `[data-slot="…"]` 变成 `display: contents` 后自身没有盒子（`getBoundingClientRect()` 全 0）。`isVisible()` 现在会沿 `display: contents` 挂载点向下找到第一个有盒子的后代再判断；打开会话不再被当作 `home`，`view === "workbench"` 的工作态联动与消息计数恢复。
+- 右键「打开看板娘设置」适配 0.3.0：设置入口移入「账号菜单」后，插件会先点账号菜单，再点弹出菜单里的「设置」。
+- 去掉预加载清单里不存在的 `joy` 立绘（上游 2.5.4 也没有这张图，原本只有一个静默 404）。
+- 版本号改为 `2.5.5-dsh.1`，表现层的 `__dshWhaleMoeVersion` 同步更新。
+
+### 验证
+
+- `npm test`：216 / 216 通过（含新的 `display:contents` 可见性回归与 0.3.x engines 真值表）。
+- DSH 0.3.0-rc.4、隔离 web profile + Chrome 159 headless/CDP（1378×802）：`__dshWhaleMusumeBooted === true`，1 个 root，200×200 悬浮在右下；打开真实会话后 `__dshWhaleMoeDebug.view === "workbench"`；右键「打开看板娘设置」→ 点「看板娘」显示全部开关和养成面板；鲸鱼娘资源请求 0 失败。
+- desktop profile 以 `link:` 启用后宿主路由返回 200，client Slots 的 `settings.section` / `mascot` 与 `settings.mascot.item` / `mascot-prefs` 为 active。
+
+### 说明
+
+- 本 fork 只改 DSH 0.3.x 兼容，不改玩法与美术；旧版 0.1.x / 0.2.x 不在此分支的 `engines.dsh` 范围内。
+- 本分支未发布到 npm 的原包名 `dsh-whale-musume`，请从 GitHub 安装。
+- 完整说明与归因：[docs/fork-dsh-0.3.0-rc.4.md](docs/fork-dsh-0.3.0-rc.4.md)。
+
 ## v2.5.4 (2026-12-17)
 
 - #44 工作中的思考、工具调用、成功和失败共用发言冷却，避免每隔六秒重复冒泡。
